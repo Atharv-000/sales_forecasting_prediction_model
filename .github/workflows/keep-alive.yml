@@ -1,0 +1,22 @@
+name: Keep Deployed App Awake
+
+on:
+  schedule:
+    # Ping every 10 minutes to prevent free-tier sleep (e.g., Render 15-min idle timeout)
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping app health endpoint
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          if [ -z "$APP_URL" ]; then
+            echo "APP_URL repository variable is not set. Set Settings -> Variables -> Actions -> APP_URL."
+            exit 0
+          fi
+          curl -fsSL --max-time 30 "${APP_URL%/}/_stcore/health"
+          echo "Pinged ${APP_URL%/}/_stcore/health successfully."
